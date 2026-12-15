@@ -1,0 +1,19 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: portfolio-postgres-init
+  namespace: portfolio
+data:
+  01-init.sh: |
+    #!/bin/sh
+    set -eu
+    psql -v ON_ERROR_STOP=1 --username "$POSTGRES_USER" --dbname "$POSTGRES_DB" --set=app_password="$PGAPP_PASSWORD" <<'SQL'
+    CREATE ROLE portfolio_app LOGIN PASSWORD :'app_password';
+    CREATE TABLE dashboard_state (
+      id smallint PRIMARY KEY CHECK (id=1),
+      revision bigint NOT NULL DEFAULT 0,
+      data jsonb NOT NULL,
+      updated_at timestamptz NOT NULL DEFAULT now()
+    );
+    GRANT SELECT, INSERT, UPDATE ON dashboard_state TO portfolio_app;
+    SQL

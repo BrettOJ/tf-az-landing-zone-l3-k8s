@@ -1,6 +1,11 @@
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
-
 resources:
-  - finacial-tracker.yaml 
-
+  - volume.yaml
+  - postgres-init.yaml
+  - postgres.yaml
+  - financial-tracker.yaml
+images:
+  - name: portfolio-tracker
+    newName: docker.io/${DOCKERHUB_USERNAME}/portfolio-tracker
+    newTag: sha-c5091e6f6114bf46009833dbbab15fe8095c93bc

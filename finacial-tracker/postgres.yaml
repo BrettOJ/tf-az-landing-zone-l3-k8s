@@ -1,0 +1,117 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: portfolio-postgres
+  namespace: portfolio
+spec:
+  clusterIP: None
+  selector:
+    app: portfolio-postgres
+  ports:
+    - name: tcp-postgres
+      port: 5432
+      targetPort: 5432
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: portfolio-postgres
+  namespace: portfolio
+spec:
+  serviceName: portfolio-postgres
+  replicas: 1
+  selector:
+    matchLabels:
+      app: portfolio-postgres
+  template:
+    metadata:
+      labels:
+        app: portfolio-postgres
+    spec:
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 60
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 999
+        runAsGroup: 999
+        fsGroup: 999
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: postgres
+          image: docker.io/${DOCKERHUB_USERNAME}/portfolio-postgres:17-bookworm
+          ports:
+            - name: tcp-postgres
+              containerPort: 5432
+          env:
+            - name: POSTGRES_DB
+              value: portfolio
+            - name: POSTGRES_USER
+              value: postgres
+            - name: PGDATA
+              value: /var/lib/postgresql/data/pgdata
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: portfolio-postgres-auth
+                  key: POSTGRES_PASSWORD
+            - name: PGAPP_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: portfolio-postgres-auth
+                  key: PGAPP_PASSWORD
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: "1"
+              memory: 1Gi
+          startupProbe:
+            exec:
+              command: [sh, -c, "pg_isready -h 127.0.0.1 -U postgres -d portfolio"]
+            periodSeconds: 5
+            failureThreshold: 60
+          readinessProbe:
+            exec:
+              command: [sh, -c, "pg_isready -h 127.0.0.1 -U postgres -d portfolio"]
+            periodSeconds: 5
+          livenessProbe:
+            exec:
+              command: [sh, -c, "pg_isready -h 127.0.0.1 -U postgres -d portfolio"]
+            periodSeconds: 30
+            timeoutSeconds: 5
+          volumeMounts:
+            - name: data
+              mountPath: /var/lib/postgresql/data
+            - name: socket
+              mountPath: /var/run/postgresql
+            - name: tmp
+              mountPath: /tmp
+            - name: init
+              mountPath: /docker-entrypoint-initdb.d
+              readOnly: true
+      volumes:
+        - name: socket
+          emptyDir: {}
+        - name: tmp
+          emptyDir: {}
+        - name: init
+          configMap:
+            name: portfolio-postgres-init
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes: [ReadWriteOnce]
+        storageClassName: local-storage
+        volumeName: portfolio-postgres-local
+        resources:
+          requests:
+            storage: 5Gi
