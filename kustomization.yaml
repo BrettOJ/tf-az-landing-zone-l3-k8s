@@ -6,4 +6,4 @@ resources:
   - cert-manager/
   - istio-system/
   - storage-classes.yaml
-
+  - portfolio-sync.yaml
