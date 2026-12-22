@@ -37,6 +37,8 @@ spec:
     crds:
       enabled: true
       keep: true
+    config:
+      enableGatewayAPI: true
     imageRegistry: quay.io
     imageNamespace: jetstack
     replicaCount: 1
