@@ -7,3 +7,4 @@ resources:
   - istio-system/
   - storage-classes.yaml
   - portfolio-sync.yaml
+  - istio-ingress/
