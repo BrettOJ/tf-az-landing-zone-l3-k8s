@@ -1,30 +1,44 @@
-# Replace the email and ingress class in BOTH issuers before committing.
 apiVersion: cert-manager.io/v1
 kind: ClusterIssuer
 metadata:
-  name: letsencrypt-staging
+  name: letsencrypt-brett-oj-prod
 spec:
   acme:
-    email: REPLACE_WITH_YOUR_EMAIL
-    server: https://acme-staging-v02.api.letsencrypt.org/directory
-    privateKeySecretRef:
-      name: letsencrypt-staging-account-key
-    solvers:
-      - http01:
-          ingress:
-            ingressClassName: REPLACE_WITH_INGRESS_CLASS
----
-apiVersion: cert-manager.io/v1
-kind: ClusterIssuer
-metadata:
-  name: letsencrypt-prod
-spec:
-  acme:
-    email: REPLACE_WITH_YOUR_EMAIL
+    email: bj@brett-oj.com
     server: https://acme-v02.api.letsencrypt.org/directory
     privateKeySecretRef:
-      name: letsencrypt-prod-account-key
+      name: letsencrypt-brett-oj-prod-account
     solvers:
-      - http01:
-          ingress:
-            ingressClassName: REPLACE_WITH_INGRESS_CLASS
+      - selector:
+          dnsNames:
+            - "portal.brett-oj.com"
+            - "portfolio.brett-oj.com"
+            - "rme.brett-oj.com"
+        http01:
+          gatewayHTTPRoute:
+            serviceType: ClusterIP
+            parentRefs:
+              - group: gateway.networking.k8s.io
+                kind: Gateway
+                name: brett-oj
+                namespace: istio-ingress
+                sectionName: acme-http
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: brett-oj-certificate
+  namespace: istio-ingress
+spec:
+  secretName: brett-oj-tls
+  issuerRef:
+    group: cert-manager.io
+    kind: ClusterIssuer
+    name: letsencrypt-brett-oj-prod
+  privateKey:
+    rotationPolicy: Always
+  dnsNames:
+    - "portal.brett-oj.com"
+    - "portfolio.brett-oj.com"
+    - "rme.brett-oj.com"
+
