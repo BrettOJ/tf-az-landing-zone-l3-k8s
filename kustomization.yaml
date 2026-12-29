@@ -8,3 +8,4 @@ resources:
   - storage-classes.yaml
   - portfolio-sync.yaml
   - istio-ingress/
+  - saas-sync.yaml

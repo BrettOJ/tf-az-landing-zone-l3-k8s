@@ -1,0 +1,37 @@
+# Fill both node names, prepare the directories, then include this file
+# in infrastructure/kustomization.yaml. Never delete these volumes to upgrade.
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: saas-postgres-local
+  annotations: {kustomize.toolkit.fluxcd.io/prune: disabled}
+spec:
+  capacity: {storage: 10Gi}
+  accessModes: [ReadWriteOnce]
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: local-storage
+  claimRef: {namespace: saas-platform, name: data-saas-postgres-0}
+  local: {path: /var/lib/saas-platform/postgres}
+  nodeAffinity:
+    required:
+      nodeSelectorTerms:
+        - matchExpressions:
+            - {key: kubernetes.io/hostname, operator: In, values: [REPLACE_NODE_NAME]}
+---
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: saas-platform-keys-local
+  annotations: {kustomize.toolkit.fluxcd.io/prune: disabled}
+spec:
+  capacity: {storage: 1Gi}
+  accessModes: [ReadWriteOnce]
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: local-storage
+  claimRef: {namespace: saas-platform, name: saas-platform-keys}
+  local: {path: /var/lib/saas-platform/keys}
+  nodeAffinity:
+    required:
+      nodeSelectorTerms:
+        - matchExpressions:
+            - {key: kubernetes.io/hostname, operator: In, values: [REPLACE_NODE_NAME]}

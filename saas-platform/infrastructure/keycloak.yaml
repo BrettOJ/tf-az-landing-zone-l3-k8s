@@ -1,0 +1,111 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: saas-keycloak-realm
+  namespace: saas-platform
+data:
+  saas-realm.json: |
+    {
+      "realm": "saas",
+      "enabled": true,
+      "registrationAllowed": true,
+      "verifyEmail": true,
+      "resetPasswordAllowed": true,
+      "loginWithEmailAllowed": true,
+      "clients": [{
+        "clientId": "saas-portal",
+        "enabled": true,
+        "publicClient": false,
+        "secret": "${OIDC_CLIENT_SECRET}",
+        "standardFlowEnabled": true,
+        "directAccessGrantsEnabled": false,
+        "redirectUris": ["https://portal.brett-oj.com/signin-oidc"],
+        "webOrigins": ["https://portal.brett-oj.com"]
+      }]
+    }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: saas-keycloak
+  namespace: saas-platform
+spec:
+  replicas: 1
+  strategy: {type: Recreate}
+  selector:
+    matchLabels: {app: saas-keycloak}
+  template:
+    metadata:
+      labels: {app: saas-keycloak}
+      annotations: {sidecar.istio.io/inject: "false"}
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+        - name: keycloak
+          image: quay.io/keycloak/keycloak:26.8.2
+          args: [start, --import-realm]
+          env:
+            - {name: KC_DB, value: postgres}
+            - {name: KC_DB_URL, value: "jdbc:postgresql://saas-postgres:5432/keycloak"}
+            - {name: KC_DB_USERNAME, value: keycloak}
+            - {name: KC_HOSTNAME, value: "https://portal.brett-oj.com/identity"}
+            - {name: KC_HTTP_RELATIVE_PATH, value: /identity}
+            - {name: KC_HTTP_MANAGEMENT_RELATIVE_PATH, value: /}
+            - {name: KC_HTTP_ENABLED, value: "true"}
+            - {name: KC_PROXY_HEADERS, value: xforwarded}
+            - {name: KC_HEALTH_ENABLED, value: "true"}
+            - {name: KC_CACHE, value: local}
+          envFrom:
+            - secretRef: {name: saas-keycloak-secrets}
+          ports:
+            - {name: http, containerPort: 8080}
+            - {name: management, containerPort: 9000}
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities: {drop: [ALL]}
+          resources:
+            requests: {cpu: 250m, memory: 512Mi}
+            limits: {cpu: "2", memory: 1536Mi}
+          startupProbe:
+            httpGet: {path: /health/started, port: management}
+            failureThreshold: 90
+            periodSeconds: 5
+          readinessProbe:
+            httpGet: {path: /health/ready, port: management}
+          livenessProbe:
+            httpGet: {path: /health/live, port: management}
+          volumeMounts:
+            - {name: realm, mountPath: /opt/keycloak/data/import, readOnly: true}
+      volumes:
+        - name: realm
+          configMap: {name: saas-keycloak-realm}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: saas-keycloak
+  namespace: saas-platform
+spec:
+  selector: {app: saas-keycloak}
+  ports: [{name: http, port: 8080, targetPort: http}]
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: saas-identity
+  namespace: saas-platform
+spec:
+  parentRefs:
+    - {name: brett-oj, namespace: istio-ingress}
+  hostnames: [portal.brett-oj.com]
+  rules:
+    - matches:
+        - path: {type: PathPrefix, value: /identity}
+      backendRefs:
+        - {name: saas-keycloak, port: 8080}

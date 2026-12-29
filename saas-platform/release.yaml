@@ -1,0 +1,50 @@
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: saas-platform
+  namespace: saas-platform
+spec:
+  # Complete prerequisites in docs/container-gitops.md before setting false.
+  suspend: true
+  interval: 10m
+  timeout: 10m
+  releaseName: saas-platform
+  chart:
+    spec:
+      chart: ./deploy/charts/platform
+      reconcileStrategy: Revision
+      sourceRef:
+        kind: GitRepository
+        name: saas-platform
+        namespace: flux-system
+  install:
+    remediation:
+      retries: 1
+  upgrade:
+    remediation:
+      retries: 1
+  values:
+    podAnnotations: {sidecar.istio.io/inject: "false"}
+    migrationPodAnnotations: {sidecar.istio.io/inject: "false"}
+    image:
+      repository: docker.io/bojewell/saas-platform
+      tag: REPLACE_WITH_PUBLISHED_SHA_TAG
+    imagePullSecrets:
+      - name: registry-read
+    existingSecret: saas-platform-secrets
+    host: portal.brett-oj.com
+    oidc:
+      authority: https://portal.brett-oj.com/identity/realms/saas
+      clientId: saas-portal
+    gateway:
+      name: brett-oj
+      namespace: istio-ingress
+      ingressNamespace: istio-ingress
+    storage:
+      className: local-storage
+      size: 1Gi
+    # Set the actual gateway source CIDR(s); never trust 0.0.0.0/0.
+    trustedProxyNetworks: []
+    # Set database CIDR:5432 and identity endpoint CIDR:443.
+    # NetworkPolicy also applies to the database migration Job.
+    egress: []
