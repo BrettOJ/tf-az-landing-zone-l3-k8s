@@ -5,6 +5,8 @@ resources:
   - postgres-init.yaml
   - postgres.yaml
   - financial-tracker.yaml
+  - http-route.yaml
+  
 images:
   - name: portfolio-tracker
     newName: docker.io/${DOCKERHUB_USERNAME}/portfolio-tracker
