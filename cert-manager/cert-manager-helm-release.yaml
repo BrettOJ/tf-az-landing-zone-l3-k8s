@@ -39,7 +39,7 @@ spec:
       keep: true
     config:
       enableGatewayAPI: true
-      hostAliases:
+    hostAliases:
       - ip: "10.103.247.141"
         hostnames:
           - portfolio.brett-oj.com
