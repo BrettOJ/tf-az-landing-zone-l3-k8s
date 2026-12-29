@@ -89,20 +89,4 @@ spec:
           selector:
             matchLabels:
               kubernetes.io/metadata.name: rme
-    - name: https-kiali
-      hostname: "kiali.brett-oj.com"
-      port: 443
-      protocol: HTTPS
-      tls:
-        mode: Terminate
-        certificateRefs:
-          - kind: Secret
-            name: brett-oj-tls
-      allowedRoutes:
-        kinds:
-          - kind: HTTPRoute
-        namespaces:
-          from: Selector
-          selector:
-            matchLabels:
-              kubernetes.io/metadata.name: kiali
+
