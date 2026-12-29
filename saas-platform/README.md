@@ -91,8 +91,8 @@ The infrastructure is also suspended until storage and Secrets are configured.
    and a Flux SSH Secret `saas-source-auth` in `flux-system` containing
    `identity`, `identity.pub`, and verified `known_hosts`. An existing deploy
    key scoped to the cluster repository will not grant SaaS source access.
-3. Fill `infrastructure/volumes.example.yaml` with the real node name and add it
-   to `infrastructure/kustomization.yaml`. On that node create directories:
+3. `infrastructure/volumes.yaml` is included and pins both volumes to `jk8002`.
+   On `jk8002`, create directories:
    ```sh
    sudo install -d -o 999 -g 999 -m 0700 /var/lib/saas-platform/postgres
    sudo install -d -o 1654 -g 1654 -m 0700 /var/lib/saas-platform/keys

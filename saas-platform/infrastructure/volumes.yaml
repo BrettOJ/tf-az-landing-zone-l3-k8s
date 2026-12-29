@@ -1,5 +1,5 @@
-# Fill both node names, prepare the directories, then include this file
-# in infrastructure/kustomization.yaml. Never delete these volumes to upgrade.
+# Local storage on jk8002. Prepare the directories before resuming Flux.
+# Retain these volumes across application upgrades.
 apiVersion: v1
 kind: PersistentVolume
 metadata:
@@ -16,7 +16,7 @@ spec:
     required:
       nodeSelectorTerms:
         - matchExpressions:
-            - {key: kubernetes.io/hostname, operator: In, values: [REPLACE_NODE_NAME]}
+            - {key: kubernetes.io/hostname, operator: In, values: [jk8002]}
 ---
 apiVersion: v1
 kind: PersistentVolume
@@ -34,4 +34,4 @@ spec:
     required:
       nodeSelectorTerms:
         - matchExpressions:
-            - {key: kubernetes.io/hostname, operator: In, values: [REPLACE_NODE_NAME]}
+            - {key: kubernetes.io/hostname, operator: In, values: [jk8002]}
