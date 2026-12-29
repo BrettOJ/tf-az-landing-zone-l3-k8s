@@ -1,0 +1,12 @@
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: GitRepository
+metadata:
+  name: saas-platform
+  namespace: flux-system
+spec:
+  interval: 5m
+  url: ssh://git@github.com/BrettOJ/saas-platform
+  ref:
+    branch: main
+  secretRef:
+    name: saas-source-auth

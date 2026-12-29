@@ -53,8 +53,10 @@ spec:
         namespaces:
           from: Selector
           selector:
-            matchLabels:
-              kubernetes.io/metadata.name: portal
+            matchExpressions:
+              - key: kubernetes.io/metadata.name
+                operator: In
+                values: [portal, saas-platform]
     - name: https-portfolio
       hostname: "portfolio.brett-oj.com"
       port: 443

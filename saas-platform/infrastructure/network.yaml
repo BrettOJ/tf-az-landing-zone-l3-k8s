@@ -1,0 +1,51 @@
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: saas-postgres
+  namespace: saas-platform
+spec:
+  podSelector:
+    matchLabels: {app: saas-postgres}
+  policyTypes: [Ingress, Egress]
+  ingress:
+    - from:
+        - podSelector: {matchLabels: {app: saas-platform}}
+        - podSelector: {matchLabels: {app: saas-keycloak}}
+      ports: [{protocol: TCP, port: 5432}]
+  egress: []
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: saas-keycloak
+  namespace: saas-platform
+spec:
+  podSelector:
+    matchLabels: {app: saas-keycloak}
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels: {kubernetes.io/metadata.name: istio-ingress}
+      ports: [{protocol: TCP, port: 8080}]
+---
+# Also exists before Helm's pre-install database migration hook runs.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: saas-platform-database
+  namespace: saas-platform
+spec:
+  podSelector:
+    matchLabels: {app: saas-platform}
+  policyTypes: [Egress]
+  egress:
+    - to:
+        - podSelector: {matchLabels: {app: saas-postgres}}
+      ports: [{protocol: TCP, port: 5432}]
+    - to:
+        - namespaceSelector:
+            matchLabels: {kubernetes.io/metadata.name: kube-system}
+      ports:
+        - {protocol: UDP, port: 53}
+        - {protocol: TCP, port: 53}

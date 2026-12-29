@@ -1,0 +1,29 @@
+# Copy to the cluster GitOps root and reference from its kustomization.yaml.
+# Configure volumes and Secrets before resuming infrastructure.
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: saas-infrastructure
+  namespace: flux-system
+spec:
+  suspend: true
+  interval: 5m
+  path: ./saas-platform/infrastructure
+  prune: true
+  wait: true
+  timeout: 15m
+  sourceRef: {kind: GitRepository, name: flux-system}
+---
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: saas-platform
+  namespace: flux-system
+spec:
+  interval: 5m
+  path: ./saas-platform
+  dependsOn: [{name: saas-infrastructure}]
+  prune: true
+  wait: true
+  timeout: 10m
+  sourceRef: {kind: GitRepository, name: flux-system}
