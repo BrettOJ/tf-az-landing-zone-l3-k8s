@@ -28,7 +28,8 @@ spec:
     migrationPodAnnotations: {sidecar.istio.io/inject: "false"}
     image:
       repository: docker.io/bojewell/saas-platform
-      tag: REPLACE_WITH_PUBLISHED_SHA_TAG
+      tag: sha-9f942ea07b09e16e6f221a3dc51b93055e025250
+      # Published manifest: sha256:899d4f824945ddaccfc1ec0c2c6c7d53e49e49f6a12497b0da06c01181e2233f
     imagePullSecrets:
       - name: registry-read
     existingSecret: saas-platform-secrets
