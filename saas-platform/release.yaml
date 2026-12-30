@@ -31,7 +31,7 @@ spec:
       tag: sha-9f942ea07b09e16e6f221a3dc51b93055e025250
       # Published manifest: sha256:899d4f824945ddaccfc1ec0c2c6c7d53e49e49f6a12497b0da06c01181e2233f
     imagePullSecrets:
-      - name: registry-read
+      - name: acr-auth
     existingSecret: saas-platform-secrets
     host: portal.brett-oj.com
     oidc:
@@ -44,8 +44,13 @@ spec:
     storage:
       className: local-storage
       size: 1Gi
-    # Set the actual gateway source CIDR(s); never trust 0.0.0.0/0.
-    trustedProxyNetworks: []
-    # Set database CIDR:5432 and identity endpoint CIDR:443.
-    # NetworkPolicy also applies to the database migration Job.
-    egress: []
+    # Current gateway Pod IPs. Update these if gateway Pods are replaced.
+    # Avoid trusting all workloads in the cluster Pod CIDRs.
+    trustedProxyNetworks:
+      - 10.244.1.212/32
+      - 10.244.1.213/32
+    # Public DNS destination; verify pod hairpin routing and CNI NAT behavior.
+    # Database and DNS egress are allowed by infrastructure/network.yaml.
+    egress:
+      - cidr: 116.15.232.30/32
+        port: 443
