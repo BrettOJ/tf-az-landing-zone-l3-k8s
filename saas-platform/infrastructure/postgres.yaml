@@ -42,6 +42,8 @@ spec:
       annotations: {sidecar.istio.io/inject: "false"}
     spec:
       automountServiceAccountToken: false
+      imagePullSecrets:
+        - name: acr-auth
       securityContext:
         runAsNonRoot: true
         runAsUser: 999
