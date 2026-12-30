@@ -5,7 +5,7 @@ metadata:
   namespace: saas-platform
 spec:
   # Complete prerequisites in docs/container-gitops.md before setting false.
-  suspend: true
+  suspend: false
   interval: 10m
   timeout: 10m
   releaseName: saas-platform
