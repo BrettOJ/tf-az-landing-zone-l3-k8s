@@ -52,5 +52,5 @@ spec:
     # Public DNS destination; verify pod hairpin routing and CNI NAT behavior.
     # Database and DNS egress are allowed by infrastructure/network.yaml.
     egress:
-      - cidr: 116.15.232.30/32
+      - cidr: 10.103.247.141/32
         port: 443
