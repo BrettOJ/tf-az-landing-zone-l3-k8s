@@ -6,7 +6,7 @@ metadata:
   name: saas-infrastructure
   namespace: flux-system
 spec:
-  suspend: true
+  suspend: false
   interval: 5m
   path: ./saas-platform/infrastructure
   prune: true
